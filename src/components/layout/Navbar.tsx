@@ -120,8 +120,8 @@ export default function Navbar() {
 
       const focusable = Array.from(
         container.querySelectorAll<HTMLElement>(
-          'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])',
-        ),
+          'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])'
+        )
       );
 
       if (!focusable.length) return;
@@ -269,7 +269,7 @@ export default function Navbar() {
         >
           {desktopBeforeExplore.map(renderDesktopLink)}
 
-          <ExploreDropdown />
+          <ExploreDropdown scrolled={glassNavbar} />
 
           {desktopAfterExplore.map(renderDesktopLink)}
         </nav>
@@ -283,7 +283,7 @@ export default function Navbar() {
             border border-current px-5
             text-[10px] font-semibold
             uppercase tracking-[0.13em]
-            transition-all duration-300
+            transition-all duration-50
             hover:border-primary
             hover:bg-primary
             hover:text-white
@@ -295,7 +295,7 @@ export default function Navbar() {
             size={16}
             strokeWidth={1.5}
             className="
-              transition-transform duration-300
+              transition-transform duration-50
               group-hover:translate-x-1
               group-hover:-translate-y-1
             "
