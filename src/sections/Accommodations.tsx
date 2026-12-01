@@ -1,9 +1,11 @@
 import { useState } from "react";
+import { useQueries } from "@tanstack/react-query";
 import { Link } from "react-router";
 import { motion, useReducedMotion } from "motion/react";
 import { ArrowUpRight, BedDouble, MapPin, Users } from "lucide-react";
 
 import { useLocations, useRooms } from "../hooks/usePublicData";
+import { publicApi } from "../api/publicApi";
 
 import type { RoomType } from "../types/public";
 
@@ -64,21 +66,20 @@ function getRoomImage(room: RoomType): string | null {
 
 function AccommodationCard({
   room,
-  locationSlug,
+  locationId,
+  locationName,
   index,
   reduceMotion,
 }: {
   room: RoomType;
-  locationSlug: string;
+  locationId: number;
+  locationName?: string;
   index: number;
   reduceMotion: boolean | null;
 }) {
   const imageUrl = getRoomImage(room);
 
-  const roomUrl =
-    `/locations/${encodeURIComponent(locationSlug)}` +
-    `/properties/${encodeURIComponent(room.property?.slug ?? "")}` +
-    `/rooms/${encodeURIComponent(room.slug)}`;
+  const roomUrl = `/locations/${locationId}/rooms/${room.id}`;
 
   return (
     <motion.article
@@ -180,7 +181,7 @@ function AccommodationCard({
             text-secondary
           "
         >
-          A&A Garden Suites
+          {locationName ?? "A&A Garden Suites"}
         </p>
 
         <h3
@@ -276,12 +277,12 @@ function AccommodationCard({
   );
 }
 
-export default function Accommodations() {
+export default function Accommodations({ fullPage = false }: { fullPage?: boolean }) {
   const reduceMotion = useReducedMotion();
 
   const [filter, setFilter] = useState<StayFilter>("All Stays");
 
-  const [selectedSlug, setSelectedSlug] = useState("");
+  const [selectedSlug, setSelectedSlug] = useState(fullPage ? "all" : "");
 
   const {
     data: locations = [],
@@ -291,34 +292,80 @@ export default function Accommodations() {
   } = useLocations();
 
   // Default to the first available location.
-  const activeSlug = locations.some(
+  const activeSlug = fullPage && selectedSlug === "all"
+    ? "all"
+    : locations.some(
     (location) => location.slug === selectedSlug,
   )
     ? selectedSlug
     : (locations[0]?.slug ?? "");
+
+  const allRoomQueries = useQueries({
+    queries: fullPage
+      ? locations.map((location) => ({
+          queryKey: ["public", "rooms", location.slug],
+          queryFn: () => publicApi.getRooms(location.slug),
+          staleTime: 2 * 60 * 1000,
+          retry: 1,
+        }))
+      : [],
+  });
 
   const {
     data: rooms = [],
     isPending: roomsPending,
     isError: roomsError,
     refetch: refetchRooms,
-  } = useRooms(activeSlug);
+  } = useRooms(fullPage ? "" : activeSlug);
 
-  const filteredRooms = (rooms as DisplayRoom[]).filter((room) =>
-    matchesFilter(room, filter),
+  const selectedLocation = locations.find((location) => location.slug === activeSlug);
+  const roomItems = fullPage
+    ? allRoomQueries.flatMap((query, locationIndex) =>
+        (query.data ?? []).map((room) => ({
+          room,
+          locationSlug: locations[locationIndex].slug,
+          locationId: locations[locationIndex].id,
+          locationName: locations[locationIndex].name,
+        })),
+      )
+    : rooms.map((room) => ({
+        room,
+        locationSlug: activeSlug,
+        locationId: selectedLocation?.id ?? 0,
+        locationName: selectedLocation?.name,
+      }));
+
+  const filteredRooms = roomItems.filter(({ room }) =>
+    matchesFilter(room as DisplayRoom, filter),
   );
 
-  // Homepage preview: show a maximum of 4 rooms.
-  const visibleRooms = filteredRooms.slice(0, 4);
+  // Homepage preview is intentionally shorter; the Stay page shows all rooms.
+  const visibleRooms = fullPage ? filteredRooms : filteredRooms.slice(0, 4);
 
-  const isLoading = locationsPending || (Boolean(activeSlug) && roomsPending);
+  const allRoomsPending = fullPage && allRoomQueries.some((query) => query.isPending);
+  const allRoomsError = fullPage && allRoomQueries.some((query) => query.isError);
+  const isLoading = locationsPending || (fullPage ? allRoomsPending : Boolean(activeSlug) && roomsPending);
 
-  const hasError = locationsError || (Boolean(activeSlug) && roomsError);
+  const hasError = locationsError || (fullPage ? allRoomsError : Boolean(activeSlug) && roomsError);
 
   function changeLocation(slug: string) {
     setSelectedSlug(slug);
     setFilter("All Stays");
   }
+
+  function retryRooms() {
+    if (fullPage) {
+      allRoomQueries.forEach((query) => {
+        if (query.isError) void query.refetch();
+      });
+    } else {
+      void refetchRooms();
+    }
+  }
+
+  const displayedRooms = fullPage && activeSlug !== "all"
+    ? visibleRooms.filter((item) => item.locationSlug === activeSlug)
+    : visibleRooms;
 
   return (
     <section
@@ -383,7 +430,7 @@ export default function Accommodations() {
         </motion.div>
 
         {/* LOCATION SELECTOR */}
-        {!locationsPending && locations.length > 1 && (
+        {!locationsPending && (locations.length > 1 || fullPage) && (
           <div
             className="
               mb-7 flex flex-wrap
@@ -413,6 +460,7 @@ export default function Accommodations() {
                 focus:outline-primary
               "
             >
+              {fullPage && <option value="all">All destinations</option>}
               {locations.map((location) => (
                 <option key={location.id} value={location.slug}>
                   {location.name}
@@ -520,7 +568,7 @@ export default function Accommodations() {
                 if (locationsError) {
                   void refetchLocations();
                 } else {
-                  void refetchRooms();
+                  retryRooms();
                 }
               }}
               className="btn btn-primary mt-6 rounded-none"
@@ -533,7 +581,7 @@ export default function Accommodations() {
         {/* ROOM GRID */}
         {!isLoading && !hasError && (
           <>
-            {visibleRooms.length > 0 ? (
+            {displayedRooms.length > 0 ? (
               <div
                 className="
                   grid items-stretch gap-6
@@ -541,11 +589,12 @@ export default function Accommodations() {
                   xl:grid-cols-4
                 "
               >
-                {visibleRooms.map((room, index) => (
+                {displayedRooms.map(({ room, locationSlug, locationId, locationName }, index) => (
                   <AccommodationCard
-                    key={`${activeSlug}-${room.id}`}
+                    key={`${locationSlug}-${room.id}`}
                     room={room}
-                    locationSlug={activeSlug}
+                    locationId={locationId}
+                    locationName={locationName}
                     index={index}
                     reduceMotion={reduceMotion}
                   />
@@ -590,7 +639,7 @@ export default function Accommodations() {
         )}
 
         {/* VIEW ALL */}
-        <div className="mt-14 flex justify-center">
+        {!fullPage && <div className="mt-14 flex justify-center">
           <Link
             to="/accommodations"
             className="
@@ -615,7 +664,7 @@ export default function Accommodations() {
               "
             />
           </Link>
-        </div>
+        </div>}
       </div>
     </section>
   );

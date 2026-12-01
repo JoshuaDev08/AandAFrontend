@@ -240,7 +240,7 @@ export default function LocationDetailPage() {
                     transition={{ duration: 0.6, delay: reduceMotion ? 0 : Math.min(index * 0.08, 0.32), ease: [0.22, 1, 0.36, 1] }}
                     className="group flex flex-col bg-white shadow-[0_18px_45px_rgba(23,61,50,0.06)] transition-shadow hover:shadow-[0_24px_60px_rgba(23,61,50,0.13)]"
                   >
-                    <div className="relative h-64 overflow-hidden bg-primary/10 sm:h-72">
+                    <Link to={`/locations/${location.id}/rooms/${room.id}`} aria-label={`View ${room.name}`} className="relative block h-64 overflow-hidden bg-primary/10 sm:h-72">
                       {image ? (
                         <img
                           src={image}
@@ -258,7 +258,7 @@ export default function LocationDetailPage() {
                           {room.property.name}
                         </span>
                       )}
-                    </div>
+                    </Link>
                     <div className="flex flex-1 flex-col p-6 sm:p-7">
                       <p className="text-[9px] font-semibold uppercase tracking-[0.16em] text-secondary">
                         A&A Garden Suites
@@ -273,13 +273,14 @@ export default function LocationDetailPage() {
                       <div className="mt-auto flex flex-wrap gap-4 border-t border-primary/10 pt-5 text-xs text-base-content/65">
                         <span className="inline-flex items-center gap-2">
                           <Users size={14} className="text-accent" />
-                          Up to {room.max_occupancy} guests
+                          Up to {room.capacity.max_occupancy} guests
                         </span>
                         <span className="inline-flex items-center gap-2">
                           <BedDouble size={14} className="text-accent" />
-                          {room.max_adults} adults
+                          {room.capacity.max_adults} adults
                         </span>
                       </div>
+                      <Link to={`/locations/${location.id}/rooms/${room.id}`} className="mt-5 inline-flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.12em] text-primary">View room details <ArrowUpRight size={15} /></Link>
                     </div>
                   </motion.article>
                 );

@@ -7,6 +7,8 @@ import ExplorePage from "../pages/ExplorePage";
 import AvailabilityPage from "../pages/AvailabilityPage";
 import LocationsPage from "../pages/LocationsPage";
 import LocationDetailPage from "../pages/LocationDetailPage";
+import StayPage from "../pages/StayPage";
+import RoomDetailPage from "../pages/RoomDetailPage";
 
 export default function AppRoutes() {
   return (
@@ -15,7 +17,9 @@ export default function AppRoutes() {
         <Route index element={<HomePage />} />
         <Route path="/explore" element={<ExplorePage />} />
         <Route path="/locations" element={<LocationsPage />} />
+        <Route path="/locations/:locationId/rooms/:roomId" element={<RoomDetailPage />} />
         <Route path="/locations/:locationId" element={<LocationDetailPage />} />
+        <Route path="/accommodations" element={<StayPage />} />
         <Route path="/availability" element={<AvailabilityPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
