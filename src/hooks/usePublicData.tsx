@@ -1,5 +1,6 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { publicApi } from "../api/publicApi";
+import type { AvailabilityPayload } from "../types/public";
 
 export function useLocations() {
   return useQuery({
@@ -32,5 +33,15 @@ export function useAttractions(location?: string) {
 export function useAvailabilitySearch() {
   return useMutation({
     mutationFn: publicApi.searchAvailability,
+  });
+}
+
+export function useAvailabilityResults(payload: AvailabilityPayload | null) {
+  return useQuery({
+    queryKey: ["public", "availability", payload],
+    queryFn: () => publicApi.searchAvailability(payload!),
+    enabled: Boolean(payload),
+    staleTime: 30_000,
+    retry: 1,
   });
 }

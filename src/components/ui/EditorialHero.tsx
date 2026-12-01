@@ -44,7 +44,7 @@ export default function EditorialHero({
           bg-gradient-to-r
           from-[#071D16]/85
           via-[#071D16]/45
-          to-[#071D16]/15
+          to-[#071D16]/15 
         "
       />
 

@@ -57,6 +57,7 @@ export interface AvailabilityPayload {
   check_out: string;
   adults: number;
   children: number;
+  rooms: number;
 }
 
 export interface AvailableRoom {
@@ -68,6 +69,12 @@ export interface AvailableRoom {
     nights: number;
     subtotal: string;
     total: string;
+    currency?: string;
+  };
+  capacity?: {
+    max_adults: number;
+    max_children: number;
+    max_occupancy: number;
   };
   location: {
     id: number;
