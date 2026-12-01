@@ -35,7 +35,7 @@ export default function LocationCard({
     >
       {/* LOCATION IMAGE */}
       <Link
-        to={`/locations/${encodeURIComponent(location.slug)}`}
+        to={`/locations/${location.id}`}
         aria-label={`Explore ${location.name}`}
         className={`
           relative block overflow-hidden
@@ -151,13 +151,13 @@ export default function LocationCard({
             text-base-content/65
           "
         >
-          {location.description ||
+          {location.short_description ||
             "Discover this A&A Garden Suites destination and explore its accommodations."}
         </p>
 
         <div className="mt-auto border-t border-primary/15 pt-5">
           <Link
-            to={`/locations/${encodeURIComponent(location.slug)}`}
+            to={`/locations/${location.id}`}
             className="
               group/link inline-flex items-center gap-3
               text-[10px] font-semibold

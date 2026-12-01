@@ -21,10 +21,11 @@ export function useRooms(locationSlug?: string) {
   });
 }
 
-export function useAttractions(location?: string) {
+export function useAttractions(location?: string, enabled = true) {
   return useQuery({
     queryKey: ["public", "attractions", location ?? "all"],
     queryFn: () => publicApi.getAttractions(location),
+    enabled,
     staleTime: 5 * 60 * 1000,
     retry: 1,
   });

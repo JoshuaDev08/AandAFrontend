@@ -8,6 +8,7 @@ export interface ResortLocation {
   id: number;
   name: string;
   slug: string;
+  short_description?: string | null;
   description?: string | null;
   featured_image?: string | null;
   is_featured?: boolean;

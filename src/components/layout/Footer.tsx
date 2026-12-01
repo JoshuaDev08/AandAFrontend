@@ -143,7 +143,7 @@ export default function Footer() {
                 locations.map((location) => (
                   <Link
                     key={location.id}
-                    to={`/locations/${encodeURIComponent(location.slug)}`}
+                    to={`/locations/${location.id}`}
                     className="
                       group inline-flex
                       items-center gap-2
