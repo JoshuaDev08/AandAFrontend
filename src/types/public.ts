@@ -41,9 +41,11 @@ export interface RoomType {
   name: string;
   slug: string;
   description?: string | null;
-  max_adults: number;
-  max_children: number;
-  max_occupancy: number;
+  capacity?: {
+    max_adults: number;
+    max_children: number;
+    max_occupancy: number;
+  };
   images?: RoomImage[];
   property?: {
     id: number;

@@ -148,7 +148,7 @@ export default function Hero() {
               </Link>
 
               <Link
-                to="/about"
+                to="/about-us"
                 className="
                   group inline-flex items-center gap-3
                   border-b border-white/60

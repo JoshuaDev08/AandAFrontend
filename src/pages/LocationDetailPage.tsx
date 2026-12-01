@@ -134,18 +134,22 @@ export default function LocationDetailPage() {
           transition={{ duration: 0.55, delay: reduceMotion ? 0 : 0.15 }}
           className="absolute left-6 top-32 z-10 sm:left-10 lg:left-[8vw]"
         >
-        <Link
-          to="/locations"
-          className="inline-flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.15em] text-white/80 transition-colors hover:text-white"
-        >
-          <ArrowLeft size={14} /> All destinations
-        </Link>
+          <Link
+            to="/locations"
+            className="inline-flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.15em] text-white/80 transition-colors hover:text-white"
+          >
+            <ArrowLeft size={14} /> All destinations
+          </Link>
         </motion.div>
         <div className="mx-auto w-full max-w-[1600px] px-6 pb-20 pt-48 sm:px-10 sm:pb-24 lg:px-[8vw] lg:pb-28">
           <motion.div
             initial={reduceMotion ? false : { opacity: 0, y: 28 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: reduceMotion ? 0 : 0.2, ease: [0.22, 1, 0.36, 1] }}
+            transition={{
+              duration: 0.8,
+              delay: reduceMotion ? 0 : 0.2,
+              ease: [0.22, 1, 0.36, 1],
+            }}
             className="max-w-[900px]"
           >
             <p className="mb-6 flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.23em] text-white/80">
@@ -237,10 +241,18 @@ export default function LocationDetailPage() {
                     initial={reduceMotion ? false : { opacity: 0, y: 26 }}
                     whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true, amount: 0.12 }}
-                    transition={{ duration: 0.6, delay: reduceMotion ? 0 : Math.min(index * 0.08, 0.32), ease: [0.22, 1, 0.36, 1] }}
+                    transition={{
+                      duration: 0.6,
+                      delay: reduceMotion ? 0 : Math.min(index * 0.08, 0.32),
+                      ease: [0.22, 1, 0.36, 1],
+                    }}
                     className="group flex flex-col bg-white shadow-[0_18px_45px_rgba(23,61,50,0.06)] transition-shadow hover:shadow-[0_24px_60px_rgba(23,61,50,0.13)]"
                   >
-                    <Link to={`/locations/${location.id}/rooms/${room.id}`} aria-label={`View ${room.name}`} className="relative block h-64 overflow-hidden bg-primary/10 sm:h-72">
+                    <Link
+                      to={`/locations/${location.id}/rooms/${room.id}`}
+                      aria-label={`View ${room.name}`}
+                      className="relative block h-64 overflow-hidden bg-primary/10 sm:h-72"
+                    >
                       {image ? (
                         <img
                           src={image}
@@ -280,7 +292,12 @@ export default function LocationDetailPage() {
                           {room.capacity.max_adults} adults
                         </span>
                       </div>
-                      <Link to={`/locations/${location.id}/rooms/${room.id}`} className="mt-5 inline-flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.12em] text-primary">View room details <ArrowUpRight size={15} /></Link>
+                      <Link
+                        to={`/locations/${location.id}/rooms/${room.id}`}
+                        className="mt-5 inline-flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.12em] text-primary"
+                      >
+                        View room details <ArrowUpRight size={15} />
+                      </Link>
                     </div>
                   </motion.article>
                 );

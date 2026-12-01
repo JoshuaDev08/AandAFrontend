@@ -9,6 +9,8 @@ import LocationsPage from "../pages/LocationsPage";
 import LocationDetailPage from "../pages/LocationDetailPage";
 import StayPage from "../pages/StayPage";
 import RoomDetailPage from "../pages/RoomDetailPage";
+import OurStoryPage from "../pages/OurStoryPage";
+import ContactPage from "../pages/ContactPage";
 
 export default function AppRoutes() {
   return (
@@ -20,6 +22,8 @@ export default function AppRoutes() {
         <Route path="/locations/:locationId/rooms/:roomId" element={<RoomDetailPage />} />
         <Route path="/locations/:locationId" element={<LocationDetailPage />} />
         <Route path="/accommodations" element={<StayPage />} />
+        <Route path="/about-us" element={<OurStoryPage />} />
+        <Route path="/contact" element={<ContactPage />} />
         <Route path="/availability" element={<AvailabilityPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>

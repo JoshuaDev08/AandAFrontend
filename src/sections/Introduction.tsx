@@ -103,7 +103,7 @@ export default function Introduction() {
 
           <motion.div {...reveal(0.42)}>
             <Link
-              to="/about"
+              to="/about-us"
               className="
                 group inline-flex items-center
                 gap-4 border-b border-primary
