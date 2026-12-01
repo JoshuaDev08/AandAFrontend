@@ -7,6 +7,7 @@ type SectionHeadingProps = {
   description?: string;
   light?: boolean;
   className?: string;
+  headingId?: string;
 };
 
 export default function SectionHeading({
@@ -15,6 +16,7 @@ export default function SectionHeading({
   description,
   light = false,
   className = "",
+  headingId,
 }: SectionHeadingProps) {
   const reduceMotion = useReducedMotion();
 
@@ -42,6 +44,7 @@ export default function SectionHeading({
         </p>
 
         <h2
+          id={headingId}
           className={`
             font-serif text-[clamp(42px,5vw,76px)]
             font-normal leading-[1.08]

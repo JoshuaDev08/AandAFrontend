@@ -20,6 +20,15 @@ export function useRooms(locationSlug?: string) {
   });
 }
 
+export function useAttractions(location?: string) {
+  return useQuery({
+    queryKey: ["public", "attractions", location ?? "all"],
+    queryFn: () => publicApi.getAttractions(location),
+    staleTime: 5 * 60 * 1000,
+    retry: 1,
+  });
+}
+
 export function useAvailabilitySearch() {
   return useMutation({
     mutationFn: publicApi.searchAvailability,

@@ -13,6 +13,21 @@ export interface ResortLocation {
   is_featured?: boolean;
 }
 
+export interface Attraction {
+  id: number;
+  name: string;
+  description?: string | null;
+  address?: string | null;
+  distance?: string | number | null;
+  distance_km?: string | number | null;
+  map_url?: string | null;
+  location?: string | { name?: string; slug?: string } | null;
+  location_name?: string | null;
+  location_slug?: string | null;
+  is_active?: boolean;
+  status?: string;
+}
+
 export interface RoomImage {
   id?: number;
   url?: string | null;

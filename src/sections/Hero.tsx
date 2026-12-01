@@ -3,8 +3,6 @@ import { Link } from "react-router";
 import { motion, useReducedMotion } from "motion/react";
 import { ArrowDown, ArrowUpRight } from "lucide-react";
 
-import BookingBar from "./BookingBar";
-
 const HERO_IMAGE = "/images/hero_background.jpg";
 
 export default function Hero() {

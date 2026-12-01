@@ -4,6 +4,7 @@ import type {
   ApiResponse,
   ResortLocation,
   RoomType,
+  Attraction,
   AvailabilityPayload,
   AvailabilityResult,
 } from "../types/public";
@@ -27,6 +28,14 @@ export const publicApi = {
     const response = await api.get<
       ApiResponse<RoomType[] | { data: RoomType[] }>
     >(`/locations/${encodeURIComponent(locationSlug)}/rooms`);
+
+    return unwrapList(response.data.data);
+  },
+
+  async getAttractions(location?: string): Promise<Attraction[]> {
+    const response = await api.get<
+      ApiResponse<Attraction[] | { data: Attraction[] }>
+    >("/attractions", { params: location ? { location } : undefined });
 
     return unwrapList(response.data.data);
   },
