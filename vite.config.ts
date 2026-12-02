@@ -8,5 +8,17 @@ export default defineConfig({
   server: {
     port: 5173,
     strictPort: true,
+    proxy: {
+      "/api": {
+        target: "https://aandabackendapi.test",
+        changeOrigin: true,
+        secure: false,
+      },
+      "/sanctum": {
+        target: "https://aandabackendapi.test",
+        changeOrigin: true,
+        secure: false,
+      },
+    },
   },
 });
