@@ -285,11 +285,11 @@ export default function LocationDetailPage() {
                       <div className="mt-auto flex flex-wrap gap-4 border-t border-primary/10 pt-5 text-xs text-base-content/65">
                         <span className="inline-flex items-center gap-2">
                           <Users size={14} className="text-accent" />
-                          Up to {room.capacity.max_occupancy} guests
+                          Up to {room.capacity?.max_occupancy ?? room.max_occupancy ?? "—"} guests
                         </span>
                         <span className="inline-flex items-center gap-2">
                           <BedDouble size={14} className="text-accent" />
-                          {room.capacity.max_adults} adults
+                          {room.capacity?.max_adults ?? room.max_adults ?? "—"} adults
                         </span>
                       </div>
                       <Link

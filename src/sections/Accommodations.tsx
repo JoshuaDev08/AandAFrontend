@@ -218,7 +218,7 @@ function AccommodationCard({
         >
           <span className="inline-flex items-center gap-2">
             <Users size={15} strokeWidth={1.5} />
-            Up to {room.max_occupancy} guests
+            Up to {room.max_occupancy ?? room.capacity?.max_occupancy ?? "—"} guests
           </span>
 
           <span className="inline-flex items-center gap-2">

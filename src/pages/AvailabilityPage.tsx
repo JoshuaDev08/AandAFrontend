@@ -1,6 +1,7 @@
 import { Link, useSearchParams } from "react-router";
 import {
   ArrowLeft,
+  ArrowRight,
   BedDouble,
   CalendarDays,
   MapPin,
@@ -129,6 +130,15 @@ export default function AvailabilityPage() {
                 {data.results.map((room) => {
                   const currency = room.pricing.currency ?? "PHP";
                   const stayTotal = Number(room.pricing.total) * payload.rooms;
+                  const bookingParams = new URLSearchParams({
+                    location_id: String(payload.location_id),
+                    check_in: payload.check_in,
+                    check_out: payload.check_out,
+                    adults: String(payload.adults),
+                    children: String(payload.children),
+                    rooms: String(payload.rooms),
+                    room_type_id: String(room.room_type_id),
+                  });
                   return (
                     <article key={`${room.property.id}-${room.room_type_id}`} className="group grid gap-6 border border-primary/10 bg-white p-6 shadow-[0_8px_30px_-24px_rgba(36,54,40,0.45)] transition-shadow hover:shadow-[0_18px_40px_-24px_rgba(36,54,40,0.35)] sm:p-8 lg:grid-cols-[1fr_auto] lg:items-center">
                       <div>
@@ -144,6 +154,9 @@ export default function AvailabilityPage() {
                         <p className="text-[10px] font-semibold uppercase tracking-[0.15em] text-base-content/50">Total for {payload.rooms} {payload.rooms === 1 ? "room" : "rooms"}</p>
                         <p className="mt-2 font-serif text-4xl tracking-tight text-primary">{money(stayTotal, currency)}</p>
                         <p className="mt-2 text-xs text-base-content/55">{money(room.pricing.total, currency)} per room <span className="px-1 text-primary/25">·</span> {room.pricing.nights} {room.pricing.nights === 1 ? "night" : "nights"}</p>
+                        <Link to={`/booking?${bookingParams.toString()}`} className="group mt-5 inline-flex min-h-12 w-full items-center justify-center gap-3 bg-primary px-5 text-[10px] font-semibold uppercase tracking-[0.13em] text-white transition-colors hover:bg-[#245746] lg:w-auto">
+                          Select this room <ArrowRight size={15} className="transition-transform group-hover:translate-x-1" />
+                        </Link>
                       </div>
                     </article>
                   );

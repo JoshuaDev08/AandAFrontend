@@ -276,7 +276,7 @@ export default function Navbar() {
 
         {/* DESKTOP BOOKING CTA */}
         <Link
-          to="/availability"
+          to="/booking"
           className="
             group hidden min-h-[43px]
             items-center justify-center gap-3
@@ -543,7 +543,7 @@ export default function Navbar() {
               className="border-t border-primary/15 pt-6"
             >
               <Link
-                to="/availability"
+                to="/booking"
                 onClick={closeMobileMenu}
                 className="
                   btn btn-primary flex h-14 w-full
@@ -553,7 +553,7 @@ export default function Navbar() {
                   uppercase tracking-[0.13em]
                 "
               >
-                Check Availability
+                Book Your Stay
                 <ArrowUpRight size={18} strokeWidth={1.5} />
               </Link>
 

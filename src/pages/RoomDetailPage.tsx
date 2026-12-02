@@ -107,8 +107,8 @@ export default function RoomDetailPage() {
             <h1 className="font-serif text-[clamp(48px,7vw,90px)] leading-[0.98] tracking-[-0.045em]">{room.name}<span className="text-[#E7DDC8]">.</span></h1>
             <p className="mt-6 max-w-2xl text-sm leading-7 text-white/75 sm:text-base">{room.description || `A considered place to settle in and enjoy your time at ${location.name}.`}</p>
             <div className="mt-8 flex flex-wrap items-center gap-3 text-[10px] uppercase tracking-[0.12em] text-white/70">
-              <span className="inline-flex items-center gap-2 border border-white/20 px-3 py-2"><Users size={14} className="text-[#E7DDC8]" />Up to {room.capacity.max_occupancy} guests</span>
-              <span className="inline-flex items-center gap-2 border border-white/20 px-3 py-2"><BedDouble size={14} className="text-[#E7DDC8]" />{room.capacity.max_adults} adults</span>
+              <span className="inline-flex items-center gap-2 border border-white/20 px-3 py-2"><Users size={14} className="text-[#E7DDC8]" />Up to {room.capacity?.max_occupancy ?? room.max_occupancy ?? "—"} guests</span>
+              <span className="inline-flex items-center gap-2 border border-white/20 px-3 py-2"><BedDouble size={14} className="text-[#E7DDC8]" />{room.capacity?.max_adults ?? room.max_adults ?? "—"} adults</span>
             </div>
           </motion.div>
         </div>
@@ -158,9 +158,9 @@ export default function RoomDetailPage() {
                 <p className="text-sm leading-7 text-base-content/65">A few details to help you plan your stay at {location.name}.</p>
 
                 <div className="mt-6 grid grid-cols-2 gap-3">
-                  <div className="border border-primary/10 bg-[#faf9f6] p-4"><Users size={17} className="text-accent" /><p className="mt-3 font-serif text-2xl leading-none text-primary">{room.capacity.max_occupancy}</p><p className="mt-2 text-[9px] font-semibold uppercase tracking-[0.12em] text-base-content/50">Guests max</p></div>
-                  <div className="border border-primary/10 bg-[#faf9f6] p-4"><BedDouble size={17} className="text-accent" /><p className="mt-3 font-serif text-2xl leading-none text-primary">{room.capacity.max_adults}</p><p className="mt-2 text-[9px] font-semibold uppercase tracking-[0.12em] text-base-content/50">Adults</p></div>
-                  <div className="col-span-2 flex items-center justify-between border border-primary/10 px-4 py-3 text-xs text-base-content/65"><span>Children accommodated</span><span className="font-medium text-primary">{room.capacity.max_children}</span></div>
+                  <div className="border border-primary/10 bg-[#faf9f6] p-4"><Users size={17} className="text-accent" /><p className="mt-3 font-serif text-2xl leading-none text-primary">{room.capacity?.max_occupancy ?? room.max_occupancy ?? "—"}</p><p className="mt-2 text-[9px] font-semibold uppercase tracking-[0.12em] text-base-content/50">Guests max</p></div>
+                  <div className="border border-primary/10 bg-[#faf9f6] p-4"><BedDouble size={17} className="text-accent" /><p className="mt-3 font-serif text-2xl leading-none text-primary">{room.capacity?.max_adults ?? room.max_adults ?? "—"}</p><p className="mt-2 text-[9px] font-semibold uppercase tracking-[0.12em] text-base-content/50">Adults</p></div>
+                  <div className="col-span-2 flex items-center justify-between border border-primary/10 px-4 py-3 text-xs text-base-content/65"><span>Children accommodated</span><span className="font-medium text-primary">{room.capacity?.max_children ?? room.max_children ?? "—"}</span></div>
                 </div>
 
                 <div className="mt-5 flex items-start gap-3 border-t border-primary/10 pt-5 text-xs leading-6 text-base-content/65">

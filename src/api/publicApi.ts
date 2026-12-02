@@ -7,6 +7,8 @@ import type {
   Attraction,
   AvailabilityPayload,
   AvailabilityResult,
+  BookingPayload,
+  BookingConfirmation,
 } from "../types/public";
 
 // Supports either arrays or Laravel paginated data.
@@ -45,6 +47,15 @@ export const publicApi = {
   ): Promise<AvailabilityResult> {
     const response = await api.post<ApiResponse<AvailabilityResult>>(
       "/availability/search",
+      payload,
+    );
+
+    return response.data.data;
+  },
+
+  async createBooking(payload: BookingPayload): Promise<BookingConfirmation> {
+    const response = await api.post<ApiResponse<BookingConfirmation>>(
+      "/bookings",
       payload,
     );
 
