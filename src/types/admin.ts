@@ -65,3 +65,46 @@ export interface StaffRecord {
   role: { id: number; name: string; slug: string } | null;
   locations: AdminLocation[];
 }
+
+export interface AdminPaymentProof {
+  id: number;
+  status: string;
+  original_name: string;
+  review_note?: string | null;
+  submitted_at: string;
+}
+
+export interface AdminRefund {
+  id: number;
+  amount: string;
+  status: string;
+  reason: string;
+  notes?: string | null;
+}
+
+export interface AdminPaymentRecord {
+  id: number;
+  provider: string;
+  method: string;
+  status: string;
+  amount: string;
+  currency: string;
+  reference: string;
+  external_reference?: string | null;
+  created_at: string;
+  proofs: AdminPaymentProof[];
+  refunds: AdminRefund[];
+}
+
+export interface AdminBookingPayments {
+  summary: {
+    currency: string;
+    total: string;
+    paid: string;
+    refunded: string;
+    net_paid: string;
+    balance_due: string;
+    payment_status: string;
+  };
+  payments: AdminPaymentRecord[];
+}

@@ -2,6 +2,7 @@ import axios from "axios";
 import type {
   AdminBooking,
   AdminDashboard,
+  AdminBookingPayments,
   AdminRole,
   AdminUser,
   LaravelPage,
@@ -110,6 +111,56 @@ export const adminApi = {
   updateStaff(id: number, payload: { is_active: boolean }) {
     return unwrap<StaffRecord>(
       adminHttp.patch<ApiResponse<StaffRecord>>("/admin/staff/" + id, payload)
+    );
+  },
+
+  bookingPayments(bookingId: number) {
+    return unwrap<AdminBookingPayments>(
+      adminHttp.get<ApiResponse<AdminBookingPayments>>(
+        "/admin/bookings/" + bookingId + "/payments",
+      ),
+    );
+  },
+
+  reviewPayment(
+    paymentId: number,
+    payload: { decision: "approve" | "reject"; note?: string },
+  ) {
+    return unwrap<{ id: number; status: string }>(
+      adminHttp.post<ApiResponse<{ id: number; status: string }>>(
+        "/admin/payments/" + paymentId + "/review",
+        payload,
+      ),
+    );
+  },
+
+  paymentProof(proofId: number) {
+    return adminHttp.get("/admin/payment-proofs/" + proofId, {
+      responseType: "blob",
+    }).then((response) => response.data as Blob);
+  },
+
+  createRefund(
+    paymentId: number,
+    payload: { amount: string; reason: string },
+  ) {
+    return unwrap<{ id: number; amount: string; status: string; reason: string }>(
+      adminHttp.post<ApiResponse<{ id: number; amount: string; status: string; reason: string }>>(
+        "/admin/payments/" + paymentId + "/refunds",
+        payload,
+      ),
+    );
+  },
+
+  processRefund(
+    refundId: number,
+    payload: { decision: "complete" | "reject"; notes?: string },
+  ) {
+    return unwrap<{ id: number; status: string }>(
+      adminHttp.patch<ApiResponse<{ id: number; status: string }>>(
+        "/admin/refunds/" + refundId,
+        payload,
+      ),
     );
   },
 };

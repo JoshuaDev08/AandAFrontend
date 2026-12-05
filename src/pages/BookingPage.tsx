@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { differenceInCalendarDays, format, parseISO } from "date-fns";
@@ -24,8 +24,10 @@ import {
 
 import { getApiErrorMessage } from "../api/client";
 import { publicApi } from "../api/publicApi";
+import { paymentApi } from "../api/paymentApi";
 import { useAvailabilityResults, useLocations } from "../hooks/usePublicData";
 import BookingHeader from "../components/booking/BookingHeader";
+import BookingPaymentPanel from "../components/booking/BookingPaymentPanel";
 import type { AvailabilityPayload, BookingConfirmation } from "../types/public";
 
 const bookingSchema = z
@@ -139,11 +141,37 @@ export default function BookingPage() {
     isError: locationsError,
   } = useLocations();
   const [step, setStep] = useState(searchParams.has("room_type_id") ? 2 : 0);
+  const paymentReference = searchParams.get("reference");
   const [confirmation, setConfirmation] = useState<BookingConfirmation | null>(
-    null
+    () => {
+      if (!paymentReference) return null;
+      const saved = sessionStorage.getItem(
+        "booking-confirmation:" + paymentReference
+      );
+      if (!saved) return null;
+      try {
+        return JSON.parse(saved) as BookingConfirmation;
+      } catch {
+        return null;
+      }
+    }
+  );
+  const [restoringPayment, setRestoringPayment] = useState(() =>
+    Boolean(
+      paymentReference &&
+        sessionStorage.getItem("booking-payment-token:" + paymentReference)
+    )
   );
   const [submitError, setSubmitError] = useState("");
   const [submitting, setSubmitting] = useState(false);
+
+  const updateConfirmation = useCallback((booking: BookingConfirmation) => {
+    setConfirmation(booking);
+    sessionStorage.setItem(
+      "booking-confirmation:" + booking.reference,
+      JSON.stringify(booking),
+    );
+  }, []);
 
   const {
     register,
@@ -173,6 +201,19 @@ export default function BookingPage() {
       special_requests: "",
     },
   });
+
+  useEffect(() => {
+    const reference = searchParams.get("reference");
+    if (!reference) return;
+
+    const token = sessionStorage.getItem("booking-payment-token:" + reference);
+    if (!token) return;
+    void paymentApi
+      .overview(reference, token)
+      .then((overview) => updateConfirmation(overview.booking))
+      .catch(() => undefined)
+      .finally(() => setRestoringPayment(false));
+  }, [searchParams, updateConfirmation]);
 
   const values = useWatch({ control }) as BookingForm;
   const availabilityPayload: AvailabilityPayload | null =
@@ -275,6 +316,10 @@ export default function BookingPage() {
         },
         ...(specialRequests ? { special_requests: specialRequests } : {}),
       });
+      sessionStorage.setItem(
+        "booking-confirmation:" + result.reference,
+        JSON.stringify(result)
+      );
       setConfirmation(result);
       setStep(6);
       window.scrollTo({
@@ -316,8 +361,8 @@ export default function BookingPage() {
             Your stay is taking shape.
           </h1>
           <p className="mx-auto mt-4 max-w-xl text-sm leading-7 text-base-content/65">
-            We’ve received your reservation request. No online payment was
-            collected; our team will follow up with the next steps.
+            We’ve received your reservation request. Verify your email below to
+            manage payment, submit a transfer receipt, or review your balance.
           </p>
           <div className="mx-auto mt-9 max-w-md border-y border-primary/10 py-6 text-left">
             <div className="flex items-center justify-between gap-4">
@@ -331,6 +376,12 @@ export default function BookingPage() {
             <div className="mt-4 flex items-center justify-between gap-4">
               <span className="text-xs text-base-content/55">Status</span>
               <span className="rounded-full bg-accent/15 px-3 py-1 text-[10px] font-semibold uppercase tracking-wider text-primary">
+                {confirmation.status.replaceAll("_", " ")}
+              </span>
+            </div>
+            <div className="mt-3 flex items-center justify-between gap-4">
+              <span className="text-xs text-base-content/55">Payment</span>
+              <span className="rounded-full bg-secondary/10 px-3 py-1 text-[10px] font-semibold uppercase tracking-wider text-primary">
                 {confirmation.payment_status.replaceAll("_", " ")}
               </span>
             </div>
@@ -345,6 +396,11 @@ export default function BookingPage() {
             A confirmation summary is ready for{" "}
             {confirmation.primary_guest.email}.
           </p>
+          <BookingPaymentPanel
+            booking={confirmation}
+            onBookingUpdate={updateConfirmation}
+            paymentReturned={searchParams.get("payment") === "return"}
+          />
           <Link
             to="/"
             className="mt-8 inline-flex min-h-12 items-center justify-center gap-3 bg-primary px-7 text-[10px] font-semibold uppercase tracking-[0.15em] text-white transition-colors hover:bg-primary/90"
@@ -352,6 +408,19 @@ export default function BookingPage() {
             Return home <ArrowRight size={15} />
           </Link>
         </motion.section>
+      </main>
+    );
+  }
+
+  if (restoringPayment) {
+    return (
+      <main className="grid min-h-screen place-items-center bg-[#f8f7f3] px-5">
+        <div className="text-center">
+          <span className="loading loading-spinner loading-md text-primary" />
+          <p className="mt-4 text-sm text-base-content/60">
+            Restoring your booking payment details…
+          </p>
+        </div>
       </main>
     );
   }
@@ -906,9 +975,9 @@ export default function BookingPage() {
             {step === 5 && (
               <div>
                 <p className="mb-6 max-w-2xl text-sm leading-7 text-base-content/65">
-                  Online payment is not connected yet. Submit your reservation
-                  request now; the resort team will confirm the booking and
-                  coordinate payment with you.
+                  We’ll save your reservation first. Then verify your email to
+                  submit a manual payment, upload a transfer receipt, or use
+                  PayMongo test checkout when its test key is configured.
                 </p>
                 <div className="border border-primary/10 bg-base-100 p-6 sm:p-8">
                   <div className="flex items-start gap-4">
@@ -1060,7 +1129,8 @@ export default function BookingPage() {
                 size={14}
                 className="mt-0.5 shrink-0 text-secondary"
               />
-              No payment is taken during this reservation request.
+              After saving the reservation, you can choose a payment method and
+              pay a deposit or the remaining balance.
             </p>
           </div>
           {step > 0 && step < 6 && (
